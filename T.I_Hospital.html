@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>T.I Hospital</title>
+<style>
+:root{--bg:#eaf3f1;--card:#fff;--ink:#14312f;--mut:#5c7a77;--line:#c9dcd9;--pri:#0f8f7e;--pri-ink:#fff;--bad:#c4372f;--ok:#1d8a4a;--warn:#c98a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1d1c;--card:#142928;--ink:#e3f2f0;--mut:#8fb0ac;--line:#244240;--pri:#2fc9b2;--pri-ink:#062320;--bad:#ff7b72;--ok:#5fd58a;--warn:#f0b73a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1d1c;--card:#142928;--ink:#e3f2f0;--mut:#8fb0ac;--line:#244240;--pri:#2fc9b2;--pri-ink:#062320;--bad:#ff7b72;--ok:#5fd58a;--warn:#f0b73a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 90px}
+h1{font-family:Georgia,"Times New Roman",serif;margin:0;font-size:26px;letter-spacing:-.3px}
+h2{font-family:Georgia,serif;margin:14px 0 6px;font-size:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:4px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.t1{border-left:6px solid var(--ok)}.card.t2{border-left:6px solid var(--warn)}.card.t3{border-left:6px solid var(--bad)}
+.card.t4{border-left:6px solid #9b5de5}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--pri);background:var(--pri);color:var(--pri-ink);padding:10px 16px;font-weight:700;min-height:44px}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.part{background:var(--card);border:1.5px solid var(--line);color:var(--ink);padding:10px 4px;text-align:center;font-size:13px;display:flex;flex-direction:column;gap:2px;align-items:center;min-height:84px}
+.part b{font-size:22px}
+.part.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.part.ok{background:var(--card)}.part.bad{border-color:var(--bad)}.part.fix{border-color:var(--ok)}
+.tag{font-size:12px;font-weight:700}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.bar i.low{background:var(--bad)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;gap:8px;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;max-width:240px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:90%;text-align:center;z-index:5}
+.fx{display:grid;gap:8px;margin-top:8px}
+.fx button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line)}
+.hero{text-align:center;padding:30px 10px}
+.hero .big{font-size:64px}
+.scan{color:var(--pri);font-weight:700}
+/* ===== Visual refresh ===== */
+body{background:radial-gradient(900px 420px at 50% -8%,color-mix(in srgb,var(--pri) 24%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px) 0 0/100% 30px,var(--bg);background-attachment:fixed}
+h1{display:flex;align-items:center;gap:8px;font-size:28px}
+.pill{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 80%,var(--line)));box-shadow:0 2px 0 var(--line);font-size:14px}
+.card{border-radius:18px;box-shadow:0 10px 24px -14px rgba(8,40,36,.5);animation:rise .35s ease both}
+.card.t1,.card.t2,.card.t3,.card.t4{border-left-width:8px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+button{background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 82%,#fff),var(--pri));border-color:color-mix(in srgb,var(--pri) 70%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--pri) 55%,#000);transition:transform .08s,box-shadow .08s,filter .15s;border-radius:12px}
+button:hover:not(:disabled){filter:brightness(1.06)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 transparent}
+button.alt,button.bad{box-shadow:0 3px 0 var(--line)}
+button.alt{background:var(--card)}
+button.bad{background:var(--card);box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 35%,transparent)}
+.chip{font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;color:#fff;text-transform:uppercase;letter-spacing:.6px}
+.chip.c1{background:#1d8a4a}.chip.c2{background:#b07800}.chip.c3{background:#c4372f}.chip.c4{background:#9b5de5}
+.grid{gap:10px}
+.part{border-radius:16px;min-height:96px;justify-content:center;box-shadow:0 3px 0 var(--line);background:var(--card);transition:transform .12s,border-color .12s}
+.part:hover{transform:translateY(-2px)}
+.part b{font-size:30px;line-height:1.1}
+.part.bad{background:color-mix(in srgb,var(--bad) 13%,var(--card));box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 40%,transparent);animation:pulse 1.6s infinite}
+.part.fix{background:color-mix(in srgb,var(--ok) 13%,var(--card));box-shadow:0 3px 0 color-mix(in srgb,var(--ok) 40%,transparent)}
+.part.sel{transform:translateY(-2px)}
+@keyframes pulse{50%{box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 40%,transparent),0 0 0 4px color-mix(in srgb,var(--bad) 22%,transparent)}}
+.bar{height:16px;border-radius:10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.bar i{background:repeating-linear-gradient(45deg,var(--pri) 0 10px,color-mix(in srgb,var(--pri) 80%,#fff) 10px 20px);border-radius:10px}
+.bar i.low{background:repeating-linear-gradient(45deg,var(--bad) 0 10px,color-mix(in srgb,var(--bad) 75%,#fff) 10px 20px)}
+.nav{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px -12px rgba(0,0,0,.3)}
+.toast{border-radius:14px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);animation:rise .25s ease both}
+.fx button{border-radius:12px;box-shadow:0 3px 0 var(--line);font-weight:600}
+.fx button:hover:not(:disabled){border-color:var(--pri);transform:translateX(3px)}
+.hero{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:0 18px 40px -22px rgba(8,40,36,.55);padding:34px 20px;margin-top:8vh;animation:rise .4s ease both}
+.hero h1{justify-content:center;font-size:34px}
+.hero .big{display:inline-block;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.hero button{margin-top:10px;font-size:17px;padding:12px 26px}
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--pri)}
+.hero h2::before{display:none}
+.nav button{padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-height:52px}.nav button span{font-size:20px}
+.trk{position:relative;height:36px;border-radius:18px;background:var(--line);overflow:hidden}
+.zn{position:absolute;top:0;bottom:0;width:20%;background:color-mix(in srgb,var(--ok) 60%,transparent)}
+.mk{position:absolute;top:4px;bottom:4px;width:10px;border-radius:5px;background:var(--ink);margin-left:-5px}
+.leds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.led{height:76px;border-radius:16px;opacity:.5;border:0}
+.led.on{opacity:1;filter:brightness(1.4);box-shadow:0 0 24px currentColor}
+.l0{background:#e5484d;color:#e5484d}.l1{background:#30a46c;color:#30a46c}.l2{background:#3e63dd;color:#3e63dd}.l3{background:#f5d90a;color:#f5d90a}
+.term{background:#0b1514;color:#5fd58a;font-family:ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;margin-top:8px}
+.mono{font-family:ui-monospace,Menlo,monospace}
+.stars{font-size:40px;color:#f5b301;letter-spacing:6px;animation:rise .5s both}
+.ach.lock{opacity:.45;filter:grayscale(1)}
+.rk{padding:9px 6px;border-bottom:1px solid var(--line)}.rk.me{background:color-mix(in srgb,var(--pri) 18%,transparent);border-radius:10px;font-weight:700}
+.wrap{position:relative;z-index:1}
+.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;z-index:0}
+.o1{width:260px;height:260px;background:var(--pri);top:5%;left:-60px;animation:drift 14s ease-in-out infinite alternate}
+.o2{width:220px;height:220px;background:#9b5de5;bottom:10%;right:-50px;animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,-80px) scale(1.2)}}
+.loc{display:inline-block;padding:4px 12px;border-radius:12px;color:#fff;font-weight:700;font-size:13px;margin-bottom:8px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.lc{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:14px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:24px;min-width:92px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.lc small{font-size:11px;font-weight:700;line-height:1.2}
+.lc.lock{filter:grayscale(1);opacity:.55}
+.trav{text-align:center;margin-top:10vh;padding:24px 16px;border-radius:24px;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.5);animation:rise .3s both}
+.trav h2::before{display:none}
+.sky{font-size:28px;white-space:nowrap;animation:cloud 6s linear infinite}
+@keyframes cloud{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.road{position:relative;height:60px;margin:18px 0 8px;border-bottom:4px dashed rgba(255,255,255,.75)}
+.car{position:absolute;bottom:4px;font-size:38px;transform:scaleX(-1);animation:drive 1.6s ease-in forwards}
+@keyframes drive{from{left:-12%}to{left:76%}}
+.dest{position:absolute;right:6%;bottom:4px;font-size:46px;animation:pop .6s .9s both}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.card.shake{animation:shake .4s}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.conf i{position:absolute;top:-30px;font-style:normal;font-size:24px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.nav button:not(.alt) span{animation:bounce 1.4s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+input{font:inherit;width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+<script>
+const PARTS={
+psu:{n:'Fonte',i:'🔌',clue:'Tensão instável: a fonte falha sob carga.',fx:['Trocar a fonte','Trocar o cooler','Reinstalar o Windows']},
+ram:{n:'Memória RAM',i:'🧠',clue:'O teste de memória acusa erros nos endereços.',fx:['Trocar o pente de RAM','Formatar o HD','Trocar a fonte']},
+hd:{n:'HD / SSD',i:'💾',clue:'Setores defeituosos e leitura lentíssima.',fx:['Clonar e trocar por um SSD','Limpar o cooler','Atualizar a BIOS']},
+cpu:{n:'Processador',i:'🌡️',clue:'Temperatura em 95 °C: pasta térmica seca e poeira.',fx:['Limpar e trocar a pasta térmica','Trocar a memória','Reinstalar os drivers']},
+gpu:{n:'Placa de vídeo',i:'🎮',clue:'Artefatos na tela e sem sinal de vídeo.',fx:['Reencaixar e trocar a placa de vídeo','Remover vírus','Trocar a fonte']},
+mobo:{n:'Placa-mãe',i:'🔧',clue:'Capacitores estufados na placa-mãe.',fx:['Trocar a placa-mãe','Trocar o HD','Limpar o cooler']},
+os:{n:'Windows',i:'🪟',clue:'Arquivos do sistema corrompidos.',fx:['Reinstalar o Windows','Trocar a RAM','Trocar a fonte']},
+virus:{n:'Malware',i:'🦠',clue:'Malware e extensões suspeitas encontrados.',fx:['Remover o malware e limpar o navegador','Trocar o HD','Reencaixar a RAM']},
+drv:{n:'Drivers',i:'📦',clue:'Driver desatualizado ou em conflito.',fx:['Reinstalar os drivers corretos','Trocar a placa-mãe','Trocar o processador']}
+};
+const T=[
+[['PC não liga','Aperto o botão e nada acontece, nem uma luz.',['psu'],90,10],
+ ['Tela azul','Aparece uma tela azul toda hora e o PC reinicia.',['ram'],110,10],
+ ['Computador lento','Demora 10 minutos para ligar e trava tudo.',['hd'],120,10],
+ ['Propagandas sem parar','Abrem janelas de propaganda sozinhas.',['virus'],80,9],
+ ['Pendrive suspeito','Depois de plugar um pendrive, o PC ficou esquisito.',['virus'],95,9],
+ ['Clique-clique','O HD faz “clic-clic” e meus arquivos estão sumindo.',['hd'],115,10],
+ ['Cheiro de queimado','Senti cheiro de queimado e o PC apagou de vez.',['psu'],100,10],
+ ['Reinicia ao abrir programas','Abro o Word e o computador reinicia.',['ram'],105,10]],
+[['Desliga sozinho','Jogo por 10 minutos e ele desliga do nada.',['cpu'],230,12],
+ ['Sem imagem','Liga, as ventoinhas giram, mas o monitor fica preto.',['gpu'],280,12],
+ ['Sem internet','O Wi‑Fi sumiu depois de uma atualização.',['drv'],220,11],
+ ['Windows não inicia','Fica preso em “reparando” para sempre.',['os'],260,12],
+ ['Ventoinha de avião','Parece um avião decolando e a máquina fica muito quente.',['cpu'],240,12],
+ ['Nada é reconhecido','Impressora, som e Wi‑Fi pararam. Só aparecem erros de driver.',['drv'],215,11],
+ ['Atualização falhou','A atualização do Windows deu erro e agora vive reiniciando.',['os'],250,12],
+ ['Vídeo com listras','Aparecem listras coloridas na tela durante os jogos.',['gpu'],290,12],
+ ['Navegador sequestrado','A página inicial mudou e instalou uma barra estranha.',['virus'],200,11]],
+[['Caos total','Trava, reinicia e ainda tem propaganda. Socorro!',['virus','hd'],480,16],
+ ['PC do streamer','Superaquece e a tela pisca nos jogos.',['cpu','gpu'],560,16],
+ ['Notebook misterioso','Liga e desliga sozinho e cheira a queimado.',['mobo'],520,14],
+ ['Servidor da padaria','Dá erro de disco e o sistema não carrega.',['hd','os'],620,17],
+ ['Arquivos trancados','Os arquivos viraram .lock e o PC mal liga.',['virus','os'],600,17],
+ ['Notebook que caiu','Caiu da mesa: a tela some e o disco faz barulho.',['mobo','hd'],700,18],
+ ['Máquina de edição','Trava com tela azul na renderização e esquenta demais.',['ram','cpu'],580,17],
+ ['Lan house em crise','Reinicia sozinho e ainda tem propaganda em toda tela.',['psu','virus'],540,16],
+ ['Queda de luz','Faltou luz e depois disso o PC não liga direito.',['psu','os'],570,16]],
+[['Servidor do escritório','Cai toda hora, está lentíssimo e o Windows pede reparo.',['hd','os','ram'],1100,21],
+ ['PC gamer atingido por raio','Caiu um raio! Sem imagem, desliga sozinho e tem cheiro de queimado.',['psu','gpu','mobo'],1350,22],
+ ['Computador da herança','PC antigo do vovô: vírus, disco falhando e drivers quebrados.',['virus','hd','drv'],1000,20],
+ ['Workstation da agência','Superaquece, dá tela azul e abre pop-ups o tempo todo.',['cpu','ram','virus'],1200,21]]
+];
+const NAMES=['Dona Marlene','Seu Jorge','Padaria Pão Quente','Camila','Escritório Alfa','Dr. Ricardo','Lan House Rex','Bruna','Colégio Estrela','Tio Beto'];
+const GOAL=70;
+const CAR=[['Estagiário',10,[[0,.8],[1,.2]]],['Coordenador',25,[[1,.2],[2,.55],[3,.25]]],['Gerente',45,[[3,.2],[4,.5],[5,.3]]],['CEO',70,[[5,.1],[6,.5],[7,.4]]]];
+const DN=['Fácil','Fácil Plus+','Médio','Médio Plus+','Difícil','Difícil Plus+','Lendário','Lendário Plus++'];
+const rk=()=>{const i=CAR.findIndex(c=>S.rep<c[1]);return i<0?3:i};
+const XV={
+psu:[['O interruptor da fonte está na posição desligado.',['Ligar o interruptor da fonte','Trocar a fonte','Trocar a placa-mãe']],['O cabo de força está frouxo na tomada e na fonte.',['Reencaixar o cabo de força','Reinstalar o Windows','Trocar o HD']]],
+ram:[['O pente de RAM está mal encaixado: o PC apita e não dá vídeo.',['Reencaixar o pente de RAM','Trocar a placa de vídeo','Formatar o HD']],['Contatos da RAM sujos e oxidados.',['Limpar os contatos da RAM','Trocar a fonte','Atualizar a BIOS']]],
+hd:[['O cabo SATA do HD está solto.',['Reconectar o cabo SATA do HD','Trocar a placa-mãe','Reinstalar os drivers']],['O HD está lotado e fragmentado.',['Liberar espaço e desfragmentar','Trocar a RAM','Trocar o cooler']]],
+cpu:[['O cooler está desconectado da placa-mãe e parado.',['Reconectar o cabo do cooler','Trocar a memória','Formatar o PC']]],
+gpu:[['O cabo de vídeo está ligado na placa-mãe e não na placa de vídeo.',['Trocar o cabo para a placa de vídeo','Trocar o processador','Reinstalar o Windows']],['O cabo de energia da placa de vídeo está solto.',['Reconectar o cabo de energia da GPU','Trocar o HD','Remover vírus']]],
+mobo:[['Os cabos do painel frontal estão desconectados da placa-mãe.',['Reconectar os cabos da placa-mãe','Trocar a placa-mãe','Trocar o cooler']],['A bateria da BIOS (CMOS) acabou.',['Trocar a bateria CMOS','Trocar a fonte','Reinstalar os drivers']]],
+os:[['A ordem de boot na BIOS está errada.',['Ajustar a ordem de boot na BIOS','Trocar o HD','Trocar a RAM']]],
+virus:[['Adware instalado junto com um programa pirata.',['Desinstalar o programa e rodar o antivírus','Trocar o HD','Trocar a fonte']]],
+drv:[['O driver de vídeo novo é incompatível.',['Reverter para o driver anterior','Trocar a placa-mãe','Formatar o HD']]]};
+Object.keys(PARTS).forEach(k=>{const p=PARTS[k];p.v=[{c:p.clue,fx:p.fx}].concat((XV[k]||[]).map(a=>({c:a[0],fx:a[1]})))});
+const fresh=()=>({money:100,rep:0,day:1,up:{scan:0,slot:0,time:0,tools:0,help:0,stock:0},cases:[],cur:null,view:'board',sel:null,res:null,combo:0,best:0,stars:0,earned:0,wins:0,ach:{},st:{virus:0,del:0,three:0,pad:0},mis:[],misDay:1,mg:null});
+let S=fresh();S.view='menu';
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const tier=()=>rk();
+const slots=()=>3+S.up.slot;
+function toast(m){const t=$('toast');t.innerHTML='<div class="toast">'+m+'</div>';clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML='',2200)}
+function pickD(ex){
+  const Q=CAR[rk()][2];let r=Math.random(),d=Q[Q.length-1][0];
+  for(const x of Q){if(r<x[1]){d=x[0];break}r-=x[1]}
+  if(ex){const q=Math.random();if(q<.12)d=Math.min(7,d+1);else if(q<.65)d=Math.max(0,d-(Math.random()<.35?2:1))}
+  return d;
+}
+const UPJ=[['ram','🛠️ Troca de RAM','Meu PC funciona, mas quero mais memória. Troque os pentes por uns melhores, por favor!'],['cab','🛠️ Cabos bagunçados','Está um ninho de cabos dentro do gabinete. Desenrole os cabos da placa-mãe!'],['os','🛠️ Novo sistema','']];
+const OSL=[['Windows 11','Instalar'],['Linux Mint','Instalar'],['Windows 11','Atualizar'],['Ubuntu','Instalar']];
+function gen(){
+  const ex=S.cases.length>=3,d=pickD(ex),tr=d>>1,pl=d&1,P=['n','n','imp','ger','men'][rnd(5)],mul=(P==='imp'?1.25:P==='men'?1.1:1)*(0.9+Math.random()*.3);
+  const L=LOC.map((l,i)=>i).filter(i=>LOC[i][2]<=S.rep),o={id:Math.random(),client:NAMES[rnd(NAMES.length)],pers:P,loc:L[rnd(L.length)],d,tier:tr+1,ex};
+  if(Math.random()<.2){const j=UPJ[rnd(3)],q=OSL[rnd(4)];
+    return{...o,kind:j[0],title:j[1],txt:j[0]==='os'?(q[1]==='Instalar'?'Quero instalar o ':'Quero atualizar para o ')+q[0]+' no meu PC.':j[2],faults:[],os:q[0],up:q[1],pay:Math.round([150,260,400,600][tr]*(pl?1.4:1)*mul/5)*5,dl:8}}
+  const t=T[tr][rnd(T[tr].length)],f=t[2].slice();
+  if(pl){const r=Object.keys(PARTS).filter(k=>!f.includes(k));f.push(r[rnd(r.length)])}
+  return{...o,title:t[0]+(pl?' ✚':''),txt:P==='men'?'Eu juro que não mexi em nada! Só parou de funcionar...':t[1],faults:f,pay:Math.round(t[3]*(pl?1.4:1)*mul/5)*5,dl:t[4]+S.up.time*2+(pl?2:0)-(P==='imp'?2:0)};
+}
+function fill(){while(S.cases.length<slots())S.cases.push(gen())}
+function stats(){
+  return`<div class="top"><h1>🏥 T.I Hospital</h1><button class="alt" style="min-height:38px;padding:4px 12px" onclick="openCfg()" aria-label="Configurações">⚙️</button></div>
+  <div class="stats"><span class="pill">💰 R$ ${S.money}</span><span class="pill">⭐ ${S.rep}/${CAR[rk()][1]} · ${CAR[rk()][0]}</span><span class="pill">📅 Dia ${S.day}</span>${S.combo>1?`<span class="pill">🔥 Combo x${S.combo}</span>`:''}</div>`;
+}
+function nav(){
+  return`<div class="nav">`+[['board','📋','Casos'],['shop','🛒','Loja'],['mis','🎯','Missões'],['ach','🏅','Troféus'],['rank','🏆','Ranking']].map(v=>`<button class="${S.view===v[0]?'':'alt'}" onclick="go('${v[0]}')"><span>${v[1]}</span>${v[2]}</button>`).join('')+'</div>';
+}
+function go(v){S.view=v;render()}
+function render(){
+  const a=$('app');
+  if(S.view==='menu')a.innerHTML=menu();
+  else if(S.view==='board')a.innerHTML=stats()+board()+nav();
+  else if(S.view==='shop')a.innerHTML=stats()+shop()+nav();
+  else if(S.view==='bench')a.innerHTML=S.cur&&S.cur.trav?travel():stats()+(S.mg?mgHtml():bench());
+  else if(S.view==='mis')a.innerHTML=stats()+misV()+nav();
+  else if(S.view==='ach')a.innerHTML=stats()+achV()+nav();
+  else if(S.view==='rank')a.innerHTML=stats()+rankV()+nav();
+  else if(S.view==='res')a.innerHTML=stats()+result()+nav();
+  else if(S.view==='cfg')a.innerHTML=(S.prev==='menu'?'':stats())+cfgV()+(S.prev==='menu'?'':nav());
+}
+function menu(){
+  const L=ME?`<p>👤 <b>${DB().u[ME].n}</b> · <a href="#" onclick="logout();return false" style="color:var(--pri)">Sair</a></p><button onclick="start()">Abrir o consultório</button>`:
+  `<input id="un" placeholder="Nome de usuário" maxlength="16" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button onclick="auth(0)">Entrar</button><button class="alt" onclick="auth(1)">Criar conta</button></div>`;
+  return`<div class="hero"><div class="big">🏥💻</div><h1>T.I Hospital</h1>
+  <p class="mut">Você é um técnico de T.I independente. Escolha um caso, descubra o defeito nas peças e no sistema, conserte antes do prazo e entregue ao cliente. Alguns clientes só querem melhorar o PC!</p>
+  <p class="mut">Cada inspeção gasta 1 hora e cada conserto 2 horas. Suba de cargo: Estagiário → Coordenador → Gerente → CEO.</p>
+  ${L}<div style="margin-top:12px"><button class="alt" onclick="openCfg()">⚙️ Configurações</button></div><p class="mut" style="font-size:12px;margin-top:22px">Desenvolvido por Pedro Gabriel e Estevão Albuquerque</p></div>`;
+}
+function start(){if(!ME)return;S=fresh();newMis();fill();render()}
+function board(){
+  if(S.day>=S.misDay+3)newMis();
+  fill();
+  return`<h2>Locais</h2><div class="strip">`+LOC.map(l=>{const o=S.rep>=l[2];return`<span class="lc ${o?'':'lock'}" style="--g1:${l[3]};--g2:${l[4]}">${o?l[1]:'🔒'}<small>${o?l[0]:l[2]+' ⭐'}</small></span>`}).join('')+`</div><h2>Casos na fila</h2>`+S.cases.map(c=>`<div class="card t${c.tier}">${locBanner(c)}
+  <div class="row"><b>${c.title}</b><span class="chip c${c.tier}">${DN[c.d]}</span></div>
+  <div class="mut">${c.client} · ${PERS[c.pers][0]} ${PERS[c.pers][1]}${c.kind?' · 🛠️ Upgrade':''}${c.ex?' · 📋 Extra':''}</div>
+  <p>“${c.txt}”</p>
+  <div class="row"><span>⏱️ Prazo: ${c.dl} h</span><span><b>💰 R$ ${c.pay}</b></span></div>
+  <button style="margin-top:10px;width:100%" onclick="take('${c.id}')">Aceitar caso</button></div>`).join('');
+}
+function take(id){
+  const c=S.cases.find(x=>String(x.id)===id);
+  S.cases=S.cases.filter(x=>x!==c);
+  const order={};Object.keys(PARTS).forEach(k=>order[k]=PARTS[k].fx.map((t,i)=>i).sort(()=>Math.random()-.5));
+  S.cur={c,left:c.dl,insp:{},fixed:{},scans:S.up.scan,order,err:0,trav:1,vr:Object.fromEntries(Object.keys(PARTS).map(k=>[k,rnd(PARTS[k].v.length)]))};
+  S.sel=null;S.view='bench';
+  Object.keys(PARTS).filter(k=>!S.cur.c.faults.includes(k)).sort(()=>Math.random()-.5).slice(0,S.up.help*2).forEach(k=>S.cur.insp[k]=true);
+  if(S.up.help&&!c.kind)toast('🧑‍🔧 O ajudante testou '+S.up.help*2+' peças saudáveis');
+  rndEv();render();
+}
+function bench(){
+  const u=S.cur,c=u.c;if(c.kind)return jobHtml();
+  const need=c.faults.length,done=c.faults.filter(f=>u.fixed[f]).length;
+  const pct=Math.min(100,Math.max(0,u.left/c.dl*100));const sk=u.shake;u.shake=0;
+  const found=c.faults.filter(f=>u.insp[f]).length;
+  let h=`${locBanner(c)}<div class="card t${c.tier}${sk?' shake':''}"><div class="row"><b>${c.title}</b><span class="mut">${PERS[c.pers][0]} ${c.client}</span></div>
+  <p style="margin:6px 0">“${c.txt}”</p>
+  <div class="row"><span>⏱️ <b>${u.left} h</b> restantes</span><b>💰 R$ ${c.pay}</b></div>
+  <div class="bar"><i class="${pct<30?'low':''}" style="width:${pct}%"></i></div>
+  <div class="row mut"><span>Defeitos: ${done}/${need} consertados${c.d>=1?' (pode haver mais de um)':''}</span><span class="scan">🔍 Scanner: ${u.scans} grátis</span></div></div>
+  <h2>Bancada</h2><div class="grid">`;
+  for(const k in PARTS){
+    const p=PARTS[k],st=u.insp[k],isF=c.faults.includes(k);
+    let cls='',tag='?';
+    if(st){if(isF&&!u.fixed[k]){cls='bad';tag='<span style="color:var(--bad)">⚠ defeito</span>'}else if(u.fixed[k]){cls='fix';tag='<span style="color:var(--ok)">✔ consertado</span>'}else{cls='ok';tag='<span style="color:var(--ok)">✔ ok</span>'}}
+    else tag='<span class="mut">não testado</span>';
+    h+=`<button class="part ${cls} ${S.sel===k?'sel':''}" onclick="pick('${k}')"><b>${p.i}</b>${p.n}<span class="tag">${tag}</span></button>`;
+  }
+  h+='</div>';
+  if(S.sel){
+    const k=S.sel,p=PARTS[k],isF=c.faults.includes(k);
+    h+=`<div class="card" style="margin-top:12px"><b>${p.i} ${p.n}</b>`;
+    if(u.fixed[k])h+=`<p class="mut">Peça consertada.</p>`;
+    else if(isF){
+      h+=`<p>${p.v[u.vr[k]].c}</p><div class="mut">Qual é o conserto? (2 h + R$ ${(30-10*S.up.stock)*(u.dbl?2:1)} em peças)</div><div class="fx">`+
+      u.order[k].map(i=>`<button onclick="fix('${k}',${i})">${p.v[u.vr[k]].fx[i]}</button>`).join('')+'</div>';
+    }else h+=`<p class="mut">Nenhum problema encontrado aqui.</p>`;
+    h+='</div>';
+  }
+  h+=`<div class="row" style="margin-top:14px;gap:10px"><button class="bad" onclick="giveup()">Desistir</button><button style="flex:1" ${done<need?'disabled':''} onclick="deliver()">Entregar ao cliente</button></div>`;
+  return h;
+}
+function pick(k){
+  const u=S.cur;
+  if(!u.insp[k]){
+    if(u.scans>0){u.scans--;toast('🔍 Scanner usado: inspeção grátis');done(k,0,null);return}
+    startMG(k);return;
+  }
+  S.sel=k;render();
+}
+function fix(k,i){
+  const u=S.cur;
+  u.left-=2;S.money=Math.max(0,S.money-(30-10*S.up.stock)*(u.dbl?2:1));
+  if(i===0){u.fixed[k]=true;S.combo++;S.best=Math.max(S.best,S.combo);ev('fix');if(k==='virus'){S.st.virus++;ev('virus')}toast('✔ Conserto certo!')}
+  else{S.combo=0;u.err++;u.shake=1;toast('✖ Não resolveu. Perdeu 2 horas.')}
+  chk();
+  if(isLate())return;
+  render();
+}
+function isLate(){
+  const u=S.cur;
+  if(u.left<0){fail('O prazo estourou e o cliente foi embora.');return true}
+  return false;
+}
+function fail(m){
+  S.rep=Math.max(0,S.rep-1);S.day++;S.combo=0;
+  S.res={ok:false,msg:m,txt:'Reputação −1. Sem pagamento.'};
+  S.cur=null;S.view='res';render();
+}
+function giveup(){fail('Você devolveu o computador sem conserto.')}
+function deliver(){
+  const u=S.cur,c=u.c,r=u.left/c.dl;
+  const stars=u.err===0&&r>=.3?3:(u.err<=1||r>=.3)?2:1;
+  const bonus=u.left*5,cb=Math.round(c.pay*Math.min(S.combo,10)*.05),sb=stars===3?Math.round(c.pay*.2):0;
+  const tip=c.pers==='ger'?Math.round(c.pay*.25):0,total=c.pay+bonus+cb+sb+tip,gain=c.tier+(c.d&1)+(stars===3?1:0);
+  S.money+=total;S.earned+=total;S.rep+=gain;S.day++;S.stars+=stars;S.st.del++;
+  if(stars===3){S.st.three++;ev('three')}
+  ev('deliver');
+  if(c.title.startsWith('Servidor da padaria'))S.st.pad=1;
+  S.res={ok:true,stars,msg:`${c.client} ficou satisfeito!`,txt:`Total: R$ ${total} (base ${c.pay}${bonus?` + tempo ${bonus}`:''}${cb?` + combo ${cb}`:''}${sb?` + bônus 3★ ${sb}`:''}${tip?` + gorjeta ${tip}`:''}). Reputação +${gain}.`};
+  if(stars===1&&Math.random()<.5){S.money=Math.max(0,S.money-50);S.res.txt+=' 📞 O cliente voltou reclamando: -R$ 50.'}
+  S.cur=null;S.view='res';chk();render();
+}
+function result(){
+  const r=S.res,won=S.rep>=GOAL;
+  return`${r.ok&&r.stars===3?conf():''}<div class="hero"><div class="big">${won?'🏆':r.ok?'✅':'💥'}</div><h2>${won?'Você é o dono do T.I Hospital!':r.ok?'Caso entregue':'Caso perdido'}</h2>
+  <p>${r.msg}</p>${r.ok?`<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>`:''}<p class="mut">${r.txt}</p>${won?'<p>Meta de reputação atingida. Continue jogando se quiser.</p>':''}
+  <button onclick="go('board')">Próximo caso</button></div>`;
+}
+const UPS={
+scan:{n:'🔍 Scanner de defeito',d:'+1 inspeção grátis por caso',max:3,cost:[200,400,700]},
+slot:{n:'📋 Contrato extra',d:'+1 caso na fila (costuma ser de dificuldade menor; raramente maior)',max:2,cost:[300,600]},
+time:{n:'⏳ Mais tempo',d:'+2 h em todos os prazos',max:3,cost:[250,500,900]},
+tools:{n:'🧰 Ferramentas pro',d:'Zona verde maior e sequências mais curtas nos minijogos',max:3,cost:[200,450,800]},
+help:{n:'🧑‍🔧 Ajudante',d:'Testa 2 peças saudáveis por nível no início do caso',max:2,cost:[400,900]},
+stock:{n:'📦 Estoque de peças',d:'Cada conserto gasta R$ 30 em peças; cada nível tira R$ 10',max:3,cost:[150,300,600]}
+};
+function shop(){
+  return`<h2>Loja de upgrades</h2><div class="card" style="text-align:center">${wk()}</div>`+Object.keys(UPS).map(k=>{
+    const u=UPS[k],lv=S.up[k],maxed=lv>=u.max,cost=u.cost[lv];
+    return`<div class="card"><div class="row"><b>${u.n}</b><span class="mut">Nível ${lv}/${u.max}</span></div>
+    <p class="mut" style="margin:4px 0 10px">${u.d}</p>
+    <button style="width:100%" ${maxed||S.money<cost?'disabled':''} onclick="buy('${k}')">${maxed?'Nível máximo':'Comprar por R$ '+cost}</button></div>`}).join('');
+}
+function buy(k){
+  const u=UPS[k],lv=S.up[k],cost=u.cost[lv];
+  if(S.money<cost||lv>=u.max)return;
+  S.money-=cost;S.up[k]++;
+  if(k==='slot')fill();
+  toast('Comprado: '+u.n);render();
+}
+const MGT={psu:'t',cpu:'t',mobo:'t',ram:'m',hd:'m',gpu:'m',os:'c',virus:'c',drv:'c'};
+let RAF=0,TMS=[];
+let GEN=0;
+function stopMG(){GEN++;cancelAnimationFrame(RAF);TMS.forEach(clearTimeout);TMS=[];window.onkeydown=null}
+function startMG(k){
+  const b=[MGT[k],'fnf','ring','dino'].concat(k==='virus'?['flap','flap']:[]),t=b[rnd(b.length)];
+  S.mg={k,t};render();({t:mgTiming,m:mgMemory,c:mgCmd,fnf:mgFnf,ring:mgRing,flap:mgFlap,dino:mgDino})[t](k)}
+function done(k,cost,ok){
+  stopMG();const u=S.cur;u.insp[k]=true;u.left-=cost;
+  if(ok===true){S.combo++;S.best=Math.max(S.best,S.combo);S.wins++;ev('mini')}
+  if(ok===false){S.combo=0;u.err++;u.shake=1}
+  S.mg=null;chk();
+  if(isLate())return;
+  S.sel=k;render();
+}
+function mgHtml(){
+  const k=S.mg.k,p=PARTS[k],H={t:'🎚️ Calibragem: toque em “Agora!” com o marcador na zona verde.',m:'💡 Teste de LEDs: memorize e repita a sequência.',c:'⌨️ Terminal: escolha o comando certo.',fnf:'🎵 Ritmo: toque no botão de baixo (ou A/S/D) quando a bolinha vermelha estiver dentro do círculo. Máx. 1 erro.',ring:'🎯 Toque quando o anel vermelho estiver dentro do círculo verde. 3 rodadas, acerte 2.',flap:'🛡️ Toque (ou espaço) para o antivírus subir e passar entre os vírus até chegar ao PC.',dino:'🦖 Toque (ou espaço) para pular 5 cactos.'};
+  return`<div class="card"><b>${p.i} Testando ${p.n}</b><p class="mut">${H[S.mg.t]}<br>Acertou: 1 h e combo. Errou: 2 h e perde o combo.</p><div id="mgb"></div><button class="bad" style="margin-top:14px;width:100%" onclick="done('${k}',2,false)">Pular teste (2 h)</button></div>`;
+}
+function mgTiming(k){
+  const b=$('mgb'),z=10+rnd(40);
+  b.innerHTML=`<div class="trk"><i class="zn" style="left:${z}%;width:${20+S.up.tools*8}%"></i><i class="mk" id="mk"></i></div><button style="width:100%;margin-top:14px" id="go">Agora!</button>`;
+  const t0=performance.now(),sp=900-tier()*150;let p=50;
+  const f=n=>{p=(Math.sin((n-t0)/sp)+1)*47+1;$('mk').style.left=p+'%';RAF=requestAnimationFrame(f)};
+  RAF=requestAnimationFrame(f);
+  $('go').onclick=()=>{const ok=p>=z&&p<=z+20+S.up.tools*8;done(k,ok?1:2,ok)};
+}
+function mgMemory(k){
+  const n=Math.max(3,3+tier()-(S.up.tools>=2?1:0)),seq=Array.from({length:n},()=>rnd(4)),inp=[],b=$('mgb');
+  b.innerHTML=`<p id="mt" class="mut">Memorize a sequência…</p><div class="leds">${[0,1,2,3].map(j=>`<button class="led l${j}" data-j="${j}" disabled></button>`).join('')}</div>`;
+  const L=[...b.querySelectorAll('.led')];
+  seq.forEach((s,j)=>{TMS.push(setTimeout(()=>L[s].classList.add('on'),600+j*700));TMS.push(setTimeout(()=>L[s].classList.remove('on'),1100+j*700))});
+  TMS.push(setTimeout(()=>{$('mt').textContent='Sua vez! Repita a sequência.';L.forEach(l=>{l.disabled=false;l.onclick=()=>{const j=+l.dataset.j;l.classList.add('on');setTimeout(()=>l.classList.remove('on'),150);inp.push(j);if(j!==seq[inp.length-1])done(k,2,false);else if(inp.length===n)done(k,1,true)}})},600+n*700));
+}
+function mgCmd(k){
+  const C={os:['sfc /scannow','format c:','ping 8.8.8.8'],virus:['scan --malware --deep','tracert google.com','chkdsk /r'],drv:['pnputil /update-driver','diskpart clean','ipconfig /release']}[k];
+  const o=C.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+  $('mgb').innerHTML=`<div class="term">C:\\&gt; _</div><div class="fx">`+o.map(x=>`<button class="mono" onclick="done('${k}',${x[1]?2:1},${x[1]===0})">${x[0]}</button>`).join('')+'</div>';
+}
+const MP=[['fix','Conserte 3 peças',3,60],['deliver','Entregue 2 casos',2,90],['mini','Vença 4 minijogos',4,70],['three','Ganhe 3 estrelas em um caso',1,120],['virus','Remova 2 malwares',2,80]];
+function newMis(){S.misDay=S.day;S.mis=MP.slice().sort(()=>Math.random()-.5).slice(0,3).map(m=>({k:m[0],t:m[1],g:m[2],r:m[3],p:0,d:0}))}
+function ev(k,n=1){S.mis.forEach(m=>{if(m.k===k&&!m.d){m.p+=n;if(m.p>=m.g){m.d=1;S.money+=m.r;S.earned+=m.r;toast('🎯 Missão cumprida! +R$ '+m.r)}}})}
+const AC=[['a1','🩺','Primeiro paciente',s=>s.st.del>=1],['a2','⭐','Zero erros: 3 estrelas',s=>s.st.three>=1],['a3','🦠','Caçador de vírus (5)',s=>s.st.virus>=5],['a4','🥖','Salvou a padaria',s=>s.st.pad],['a5','🔥','Combo x10',s=>s.best>=10],['a6','💰','R$ 2.000 ganhos',s=>s.earned>=2000],['a7','👔','Virou CEO',s=>s.rep>=45],['a8','🎮','Mãos de cirurgião (20 minijogos)',s=>s.wins>=20],['a9','🌟','5 casos com 3 estrelas',s=>s.st.three>=5]];
+function chk(){AC.forEach(a=>{if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=1;toast('🏅 Conquista: '+a[2])}})}
+function misV(){return`<h2>Missões do dia</h2>`+S.mis.map(m=>`<div class="card"><div class="row"><b>${m.d?'✅ ':'🎯 '}${m.t}</b><span class="chip c2">R$ ${m.r}</span></div><div class="bar"><i style="width:${Math.min(100,m.p/m.g*100)}%"></i></div><span class="mut">${Math.min(m.p,m.g)}/${m.g}</span></div>`).join('')+`<p class="mut">As missões renovam a cada 3 casos.</p>`}
+function achV(){return`<h2>Conquistas ${Object.keys(S.ach).length}/${AC.length}</h2>`+AC.map(a=>`<div class="card ach ${S.ach[a[0]]?'':'lock'}"><b>${a[1]} ${a[2]}</b></div>`).join('')}
+function myScore(){return S.rep*100+S.stars*40+Math.floor(S.earned/10)}
+function saveBest(){if(!ME)return;const d=DB(),u=d.u[ME];if(!u)return;const s=myScore();if(s>u.s){u.s=s;u.r=S.rep;u.k=CAR[rk()][0];u.dy=S.day;SV(d)}}
+function rankV(){
+  saveBest();const d=DB(),Rk=Object.keys(d.u).map(k=>[k,d.u[k]]).sort((a,b)=>b[1].s-a[1].s);
+  return`<h2>Ranking de jogadores</h2><div class="card">`+(Rk.length?Rk.map((r,i)=>`<div class="row rk ${r[0]===ME?'me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'º'} ${r[1].n} <small class="mut">${r[1].k}</small></span><b>${r[1].s}</b></div>`).join(''):'Nenhum jogador ainda.')+`</div><p class="mut">Mostra a melhor pontuação de cada conta. Pontos = reputação × 100 + estrelas × 40 + dinheiro ganho ÷ 10.</p>`;
+}
+const PERS={n:['🙂','Tranquilo'],imp:['😤','Impaciente (paga +25%, prazo menor)'],ger:['🤑','Generoso (dá gorjeta)'],men:['🤥','Mentiroso (esconde o sintoma)']};
+function rndEv(){
+  if(Math.random()>.3)return;
+  const u=S.cur,e=rnd(4);
+  if(e===0){u.left-=1;toast('⚡ Queda de luz! -1 h')}
+  else if(e===1){u.left+=1;toast('☕ Café forte! +1 h')}
+  else if(e===2){u.dbl=1;toast('💸 Peça em falta: peças custam o dobro neste caso')}
+  else{u.left-=1;toast('📞 O cliente ligou ansioso! -1 h')}
+}
+function wk(){
+  const n=Object.values(S.up).reduce((a,b)=>a+b,0),W=n>=12?['🏥','T.I Hospital completo']:n>=8?['🏢','Loja de T.I']:n>=4?['🏠','Oficina de bairro']:['🏚️','Garagem'];
+  return`<div style="font-size:46px">${W[0]}</div><b>Sua oficina: ${W[1]}</b><div class="mut">Upgrades comprados: ${n}/16</div>`;
+}
+const LOC=[['Casa da dona Marlene','🏠',0,'#e17055','#fdcb6e','Cheiro de bolo e um gato dormindo no teclado…'],['Padaria Pão Quente','🥖',0,'#b5651d','#f5b041','Pão saindo do forno e o PC no balcão…'],['Escritório Alfa','🏢',4,'#2d6cdf','#4fc3f7','Telefones tocando e a cafeteira ligada…'],['Lan house Rex','🕹️',4,'#7b2ff7','#f107a3','Luzes neon e teclados barulhentos…'],['Colégio Estrela','🏫',8,'#2e8b57','#7bd34a','O sinal toca e as crianças correm no corredor…'],['Clínica Vida','🏥',12,'#0f8f7e','#3fd2c1','Silêncio, álcool em gel e prontuários…'],['Data center','🏭',20,'#222f3e','#576574','Ar gelado e centenas de luzes piscando…']];
+function locBanner(c){const l=LOC[c.loc];return`<div class="loc" style="background:linear-gradient(90deg,${l[3]},${l[4]})">${l[1]} ${l[0]}</div>`}
+function travel(){
+  const l=LOC[S.cur.c.loc];
+  setTimeout(()=>{if(S.cur&&S.cur.trav&&S.view==='bench'){S.cur.trav=0;render()}},1800);
+  return`<div class="trav" style="--a:${l[3]};--b:${l[4]}"><div class="sky">☁️ &nbsp;&nbsp; ☁️ &nbsp;&nbsp; ☁️</div><div class="road"><span class="car">🚗</span><span class="dest">${l[1]}</span></div><h2 style="justify-content:center;color:#fff">Indo para ${l[0]}…</h2><p>${l[5]}</p></div>`;
+}
+function conf(){return'<div class="conf">'+Array.from({length:24},()=>`<i style="left:${rnd(100)}%;animation-delay:${(Math.random()*1.2).toFixed(2)}s">${['🎉','✨','⭐','🔧','💾'][rnd(5)]}</i>`).join('')+'</div>'}
+/* ===== Contas ===== */
+const DB=()=>{try{return JSON.parse(localStorage.getItem('tih_db'))||{u:{}}}catch(e){return window._db||{u:{}}}};
+const SV=d=>{try{localStorage.setItem('tih_db',JSON.stringify(d))}catch(e){window._db=d}};
+const hs=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+let ME=DB().cur||null;if(ME&&!DB().u[ME])ME=null;
+function auth(cr){
+  const n=$('un').value.trim(),p=$('pw').value,d=DB(),k=n.toLowerCase(),u=d.u[k];
+  if(n.length<2||p.length<3)return toast('Nome com 2+ e senha com 3+ caracteres');
+  if(cr){if(u)return toast('Esse nome já existe');d.u[k]={n,h:hs(p),s:0,r:0,k:'Estagiário',dy:0}}
+  else if(!u||u.h!==hs(p))return toast('Usuário ou senha incorretos');
+  d.cur=k;SV(d);ME=k;render();
+}
+function logout(){const d=DB();d.cur=null;SV(d);ME=null;render()}
+const _dv=deliver;deliver=function(){const b=rk();_dv();if(rk()>b)S.res.txt+=' 🎖️ PROMOVIDO a '+CAR[rk()][0]+'!';saveBest();sfx(S.res.stars===3?'win':'ok');render()};
+const _fl=fail;fail=function(m){_fl(m);saveBest();sfx('bad')};
+
+/* ===== Minigames extras do scan ===== */
+const col=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='width:100%;touch-action:manipulation;background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-top:8px';$('mgb').appendChild(c);return[c,c.getContext('2d')]}
+function loop(fn){const g=GEN;let l=performance.now();const f=n=>{if(g!==GEN)return;const d=Math.min(.05,(n-l)/1e3);l=n;fn(d);if(g===GEN)RAF=requestAnimationFrame(f)};RAF=requestAnimationFrame(f)}
+function mgFnf(k){
+  const[c,x]=cv(300,250),sp=120+tier()*25,N=6,rr=23+S.up.tools*3;let ns=Array.from({length:N},(_,i)=>({l:rnd(3),y:290+i*85,d:0})),ms=0;
+  const hit=l=>{const n=ns.filter(o=>!o.d&&o.l===l).sort((a,b)=>a.y-b.y)[0];if(n&&Math.abs(n.y-45)<=rr){n.d=1;sfx('coin')}else{ms++;sfx('bad')}};
+  $('mgb').insertAdjacentHTML('beforeend','<div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px"></div>');
+  ['A','S','D'].forEach((t,l)=>{const b=document.createElement('button');b.dataset.q=1;b.textContent=t;b.style.cssText='height:60px;font-size:24px;margin:0 8px;background:'+['#e5484d','#30a46c','#3e63dd'][l]+';color:#fff;border-color:rgba(0,0,0,.3)';b.onpointerdown=e=>{e.preventDefault();hit(l)};$('mgb').lastChild.appendChild(b)});
+  window.onkeydown=e=>{const l='asd'.indexOf(e.key.toLowerCase());if(l>=0)hit(l)};
+  loop(d=>{
+    ns.forEach(o=>{o.y-=sp*d;if(!o.d&&o.y<8){o.d=1;ms++}});
+    x.clearRect(0,0,300,250);x.fillStyle=col('--line');x.fillRect(0,232,300,10);
+    for(let l=0;l<3;l++){x.beginPath();x.arc(50+100*l,45,34,0,7);x.lineWidth=4;x.strokeStyle=col('--ink');x.stroke()}
+    ns.forEach(o=>{if(!o.d&&o.y<=232){x.beginPath();x.arc(50+100*o.l,o.y,11,0,7);x.fillStyle='#e5484d';x.fill()}});
+    x.fillStyle=col('--ink');x.font='14px sans-serif';x.fillText('Erros: '+ms+'/1',8,246);
+    if(ns.every(o=>o.d))done(k,ms<=1?1:2,ms<=1);
+  });
+}
+function mgRing(k){
+  const[c,x]=cv(300,300),rg=50+S.up.tools*6,sp=70+tier()*15;let r=130,n=0,ok=0;
+  const nx=()=>{n++;r=130;if(n>=3)done(k,ok>=2?1:2,ok>=2)};
+  const tap=()=>{if(r<=rg&&r>=rg*.35){ok++;sfx('coin')}else sfx('bad');nx()};
+  c.onpointerdown=tap;window.onkeydown=e=>{if(e.key===' ')tap()};
+  loop(d=>{
+    r-=sp*d;if(r<=0)nx();
+    x.clearRect(0,0,300,300);x.lineWidth=4;x.strokeStyle=col('--ink');x.beginPath();x.arc(150,150,135,0,7);x.stroke();
+    x.beginPath();x.arc(150,150,rg,0,7);x.fillStyle='rgba(48,164,108,.55)';x.fill();
+    x.beginPath();x.arc(150,150,Math.max(1,r),0,7);x.lineWidth=3;x.strokeStyle='#e5484d';x.stroke();
+    x.fillStyle=col('--ink');x.font='14px sans-serif';x.fillText('Rodada '+Math.min(3,n+1)+'/3 · acertos '+ok,8,18);
+  });
+}
+function mgFlap(k){
+  const[c,x]=cv(300,220),gp=95+S.up.tools*8,ax=60,PC=340+3*170+40;let y=110,v=0,w=0;const P=[0,1,2].map(i=>({x:340+i*170,g:35+rnd(90)}));
+  const up=()=>{v=-270;sfx('tick')};c.onpointerdown=up;window.onkeydown=e=>{if(e.key===' ')up()};
+  loop(d=>{
+    v+=800*d;y+=v*d;w+=95*d;
+    x.clearRect(0,0,300,220);x.font='24px serif';
+    let bad=y<10||y>210;
+    P.forEach(o=>{const px=o.x-w;x.fillStyle='rgba(196,55,47,.35)';x.fillRect(px-17,0,34,o.g);x.fillRect(px-17,o.g+gp,34,220);
+      for(let yy=o.g-8;yy>0;yy-=24)x.fillText('🦠',px-12,yy);for(let yy=o.g+gp+24;yy<220;yy+=24)x.fillText('🦠',px-12,yy);
+      if(Math.abs(px-ax)<27&&(y-10<o.g||y+10>o.g+gp))bad=true});
+    x.fillText('💻',PC-w-12,115);x.fillText('🛡️',ax-12,y+9);
+    if(bad)done(k,2,false);else if(PC-w<=ax+20)done(k,1,true);
+  });
+}
+const wh=(ch,z)=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=Math.round(z*1.4);x.font=z+'px serif';x.fillText(ch,0,z);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c};
+function mgDino(k){
+  const[c,x]=cv(300,150),N=5,sp=170+tier()*20,D=wh('🦖',28),Ca=wh('🌵',28);c.style.background='#16302d';
+  let h=0,v=0,t=.8,sp0=0,ob=[],pass=0;
+  const jp=()=>{if(h===0){v=480;sfx('tick')}};c.onpointerdown=jp;window.onkeydown=e=>{if(e.key===' '||e.key==='ArrowUp')jp()};
+  loop(d=>{
+    if(h>0||v>0){v-=1500*d;h+=v*d;if(h<=0){h=0;v=0}}
+    t-=d;if(t<=0&&sp0<N){ob.push({x:320});sp0++;t=1.1+Math.random()*.7}
+    let bad=0;ob.forEach(o=>{o.x-=sp*d;if(o.x<50&&o.x+18>32&&h<26)bad=1;if(o.x+18<32&&!o.p){o.p=1;pass++}});
+    x.clearRect(0,0,300,150);x.fillStyle='#e3f2f0';x.fillRect(0,121,300,3);
+    x.save();x.translate(56,0);x.scale(-1,1);x.drawImage(D,0,120-h-26);x.restore();
+    ob.forEach(o=>x.drawImage(Ca,o.x-4,94));
+    x.font='14px sans-serif';x.fillText(pass+'/'+N,8,18);
+    if(bad)done(k,2,false);else if(pass>=N)done(k,1,true);
+  });
+}
+
+/* ===== Clientes que querem trocar peças (minigames longos) ===== */
+function jobHtml(){
+  const u=S.cur,c=u.c;
+  return`${locBanner(c)}<div class="card t${c.tier}"><div class="row"><b>${c.title}</b><span class="chip c${c.tier}">${DN[c.d]}</span></div><div class="mut">${PERS[c.pers][0]} ${c.client}</div><p>“${c.txt}”</p><div class="row"><span>🛠️ Upgrade: sem prazo, mas erros custam estrelas</span><b>💰 R$ ${c.pay}</b></div></div><div id="mgb"><button style="width:100%" onclick="jobGo()">Começar o serviço</button></div><div class="row" style="margin-top:14px"><button class="bad" onclick="giveup()">Desistir</button></div>`;
+}
+const RAMS=[{t:'Escolha a ferramenta certa',o:['🪛 Chave de fenda','🔨 Martelo','✂️ Tesoura']},{t:'Solte os 4 parafusos do gabinete',n:4,e:'🔩'},{t:'Abra a tampa lateral',n:1,e:'🚪'},{t:'Solte as travas da RAM',n:2,e:'🔓'},{t:'Retire a RAM antiga',o:['Puxar a RAM antiga (4 GB)','Puxar a placa de vídeo','Puxar a fonte']},{t:'Coloque a RAM melhor no lugar',o:['RAM 16 GB DDR4 (compatível)','RAM 16 GB DDR2 (não encaixa)','Pente de RAM quebrado']},{t:'Feche as travas da RAM',n:2,e:'🔒'},{t:'Feche a tampa lateral',n:1,e:'🚪'},{t:'Aperte os 4 parafusos',n:4,e:'🔩'}];
+const osSt=c=>[{t:`Cliente pediu: ${c.up} ${c.os}. Baixe a ISO certa`,o:[`ISO oficial do ${c.os}`,'Um “sistema grátis.exe” duvidoso','Uma ISO de outro sistema']},{t:'Faça backup dos arquivos do cliente',o:['Copiar tudo para um HD externo','Formatar direto, depois vê','Ignorar o backup']},{t:'Grave a ISO no pendrive',o:['Rufus / balenaEtcher','Bloco de notas','Calculadora']},{t:'Reinicie e abra o menu de boot',o:['Apertar F12 ou DEL ao ligar','Apertar Alt+F4','Tirar da tomada']},{t:`${c.up==='Atualizar'?'Atualizando':'Instalando'} ${c.os}…`,w:1},{t:'Escolha onde instalar',o:['Partição do sistema (C:)','Partição de arquivos do cliente','Apagar todos os discos']},{t:'Instalando os drivers…',w:1},{t:'Finalize a configuração',o:['Criar usuário e rodar as atualizações','Deixar sem senha e sem atualizar','Pular tudo']}];
+function stages(L,fin){
+  let i=0,er=0;
+  const Rn=()=>{
+    const b=$('mgb'),s=L[i];if(!s)return fin(er);
+    b.innerHTML=`<div class="bar"><i style="width:${i/L.length*100}%"></i></div><p class="mut">Etapa ${i+1}/${L.length}</p><p><b>${s.t}</b></p>`;
+    if(s.n){let left=s.n;b.insertAdjacentHTML('beforeend','<div class="leds"></div>');
+      for(let j=0;j<s.n;j++){const e=document.createElement('button');e.style.cssText='height:64px;font-size:26px';e.textContent=s.e;e.onclick=()=>{e.disabled=true;e.textContent='✔';if(!--left){i++;TMS.push(setTimeout(Rn,250))}};b.lastChild.appendChild(e)}}
+    else if(s.o){b.insertAdjacentHTML('beforeend','<div class="fx"></div>');
+      s.o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=document.createElement('button');e.textContent=a[0];e.onclick=()=>{if(a[1]===0){i++;Rn()}else{er++;S.combo=0;e.disabled=true;toast('✖ Errado! Isso custa estrelas.')}};b.lastChild.appendChild(e)})}
+    else{b.insertAdjacentHTML('beforeend','<div class="bar"><i id="wb" style="width:0;transition:width 2.5s linear"></i></div>');TMS.push(setTimeout(()=>{const e=$('wb');if(e)e.style.width='100%'},60));TMS.push(setTimeout(()=>{i++;Rn()},2700))}
+  };Rn();
+}
+function finJob(er){stopMG();const u=S.cur;u.err=er;u.left=Math.max(1,u.c.dl-er*2);S.combo++;S.best=Math.max(S.best,S.combo);S.wins++;ev('mini');deliver()}
+function jobGo(){const c=S.cur.c;if(c.kind==='ram')stages(RAMS,finJob);else if(c.kind==='os')stages(osSt(c),finJob);else mgCab()}
+function mgCab(){
+  $('mgb').innerHTML='<p class="mut">Arraste as pontas dos cabos até que nenhum se cruze.</p><p id="cr" class="scan"></p>';
+  const[c,x]=cv(300,300),n=6+tier(),E=[],t0=Date.now();
+  for(let i=0;i<n;i++)E.push([i,(i+1)%n]);for(let j=2;j<n-1;j++)E.push([0,j]);
+  const o=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x),X=(a,b,e,f)=>o(a,b,e)*o(a,b,f)<0&&o(e,f,a)*o(e,f,b)<0;
+  let P;const cr=()=>{let k=0;for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const[a,b]=E[i],[e,f]=E[j];if(a!==e&&a!==f&&b!==e&&b!==f&&X(P[a],P[b],P[e],P[f]))k++}return k};
+  let g=0;do{P=Array.from({length:n},()=>({x:30+rnd(240),y:30+rnd(240)}))}while(cr()<2&&++g<60);
+  const dw=()=>{x.clearRect(0,0,300,300);E.forEach((e,i)=>{x.beginPath();x.moveTo(P[e[0]].x,P[e[0]].y);x.lineTo(P[e[1]].x,P[e[1]].y);x.strokeStyle='hsl('+i*47+',75%,50%)';x.lineWidth=5;x.stroke()});
+    P.forEach(p=>{x.beginPath();x.arc(p.x,p.y,13,0,7);x.fillStyle=col('--card');x.fill();x.lineWidth=3;x.strokeStyle=col('--ink');x.stroke()});$('cr').textContent='Cabos cruzados: '+cr()};
+  let dr=null;const pt=e=>{const r=c.getBoundingClientRect(),s=300/r.width;return{x:(e.clientX-r.left)*s,y:(e.clientY-r.top)*s}};
+  c.onpointerdown=e=>{const q=pt(e);let b=-1,m=28;P.forEach((p,i)=>{const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<m){m=d;b=i}});if(b>=0){dr=b;c.setPointerCapture(e.pointerId)}};
+  c.onpointermove=e=>{if(dr===null)return;const q=pt(e);P[dr]={x:Math.max(14,Math.min(286,q.x)),y:Math.max(14,Math.min(286,q.y))};dw()};
+  c.onpointerup=()=>{dr=null;if(cr()===0){const s=(Date.now()-t0)/1e3;finJob(s>60?2:s>35?1:0)}};
+  dw();
+}
+/* ===== Áudio e configurações ===== */
+const CF=(()=>{try{return JSON.parse(localStorage.getItem('tih_cfg'))}catch(e){return null}})()||{m:.5,e:.7};
+let AU,MGN,SGN,mOn=0;
+function au(){
+  if(!AU){try{AU=new(window.AudioContext||window.webkitAudioContext)();MGN=AU.createGain();MGN.connect(AU.destination);SGN=AU.createGain();SGN.connect(AU.destination)}catch(e){return null}}
+  if(AU.state==='suspended')AU.resume();MGN.gain.value=CF.m*.25;SGN.gain.value=CF.e;return AU;
+}
+function tn(f,t,d,ty,v,dest){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+t;o.type=ty||'square';o.frequency.setValueAtTime(f,T);g.gain.setValueAtTime(v||.3,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(dest||SGN);o.start(T);o.stop(T+d+.02)}
+const SFX={click:()=>tn(660,0,.05,'square',.15),tick:()=>tn(440,0,.07,'triangle',.3),ok:()=>{tn(523,0,.1);tn(784,.1,.2)},bad:()=>{tn(200,0,.18,'sawtooth');tn(140,.14,.28,'sawtooth')},coin:()=>{tn(988,0,.07);tn(1319,.07,.22)},win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,i*.11,.22))};
+function sfx(k){try{if(CF.e>0)SFX[k]()}catch(e){}}
+const CH=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]];let ci=0;
+function mus(){if(!AU||document.hidden||CF.m<=0)return;const c=CH[ci++%4];tn(c[0]/2,.05,1.8,'sine',.6,MGN);tn(c[0]/2,1.05,.9,'sine',.5,MGN);for(let i=0;i<8;i++)tn(c[[0,1,2,1,2,1,2,1][i]]*(i%4===3?2:1),.05+i*.25,.22,'triangle',.25,MGN)}
+document.addEventListener('pointerdown',e=>{au();if(!mOn){mOn=1;mus();setInterval(mus,2000)}if(e.target.closest&&e.target.closest('button')&&!e.target.closest('[data-q]'))sfx('click')},true);
+const _ts=toast;toast=function(m){m=String(m);if(m.startsWith('✔'))sfx('ok');else if(m.startsWith('✖')||m.startsWith('⚡')||m.startsWith('📞'))sfx('bad');else if(m.startsWith('🎯')||m.startsWith('🏅')||m.startsWith('🎖'))sfx('win');else if(m.startsWith('Comprado'))sfx('coin');_ts(m)};
+const _dn=done;done=function(k,c,ok){if(ok===true)sfx('ok');else if(ok===false)sfx('bad');_dn(k,c,ok)};
+function setVol(k,v){CF[k]=v/100;try{localStorage.setItem('tih_cfg',JSON.stringify(CF))}catch(e){}$('v_'+k).textContent=v+'%';if(MGN){MGN.gain.value=CF.m*.25;SGN.gain.value=CF.e}}
+function openCfg(){if(S.view==='cfg')return;stopMG();S.mg=null;S.prev=S.view;S.cf=0;S.view='cfg';render()}
+function closeCfg(){S.cf=0;S.view=S.prev||'board';render()}
+function doReset(){stopMG();start()}
+function doMenu(){stopMG();S=fresh();S.view='menu';render()}
+function cfgV(){
+  const sl=(k,l)=>`<div class="card"><div class="row"><b>${l}</b><span class="mut" id="v_${k}">${Math.round(CF[k]*100)}%</span></div><input type="range" min="0" max="100" value="${Math.round(CF[k]*100)}" oninput="setVol('${k}',this.value)" onchange="sfx('ok')" style="padding:0"></div>`;
+  let h='<h2>⚙️ Configurações</h2>'+sl('m','🎵 Música')+sl('e','🔊 Efeitos sonoros');
+  if(S.prev!=='menu'){
+    if(S.cf)h+=`<div class="card t3"><b>${S.cf==='reset'?'Reiniciar o progresso?':'Voltar ao menu principal?'}</b><p class="mut">${S.cf==='reset'?'Você perde dinheiro, reputação, upgrades, conquistas e o caso atual. Sua melhor pontuação no ranking é mantida.':'A partida atual será encerrada e o progresso não salvo será perdido. Sua melhor pontuação no ranking é mantida.'}</p><div class="row" style="gap:10px"><button class="alt" style="flex:1" onclick="S.cf=0;render()">Cancelar</button><button class="bad" style="flex:1" onclick="${S.cf==='reset'?'doReset()':'doMenu()'}">Sim, confirmar</button></div></div>`;
+    else h+=`<button class="bad" style="width:100%;margin-bottom:10px" onclick="S.cf='reset';render()">🔄 Reiniciar progresso</button><button class="alt" style="width:100%;margin-bottom:10px" onclick="S.cf='menu';render()">🏠 Voltar ao menu principal</button>`;
+  }
+  return h+'<button style="width:100%" onclick="closeCfg()">← Voltar ao jogo</button>';
+}
+render();
+</script>
+</body>
+</html>
