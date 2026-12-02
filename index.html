@@ -487,16 +487,21 @@ function mgRing(k){
   });
 }
 function mgFlap(k){
-  const[c,x]=cv(300,220),gp=95+S.up.tools*8,ax=60,PC=340+3*170+40;let y=110,v=0,w=0;const P=[0,1,2].map(i=>({x:340+i*170,g:35+rnd(90)}));
-  const up=()=>{v=-270;sfx('tick')};c.onpointerdown=up;window.onkeydown=e=>{if(e.key===' ')up()};
+  const[c,x]=cv(300,220),gp=120+S.up.tools*8,ax=60,PC=340+3*170+40;
+  let y=110,v=0,w=0,st=0;
+  const P=[0,1,2].map(i=>({x:340+i*170,g:25+rnd(70)}));
+  const up=()=>{st=1;v=-270;sfx('tick')};
+  c.onpointerdown=e=>{e.preventDefault();up()};
+  window.onkeydown=e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();up()}};
   loop(d=>{
-    v+=800*d;y+=v*d;w+=95*d;
+    if(st){v+=800*d;y+=v*d;w+=95*d}
     x.clearRect(0,0,300,220);x.font='24px serif';
     let bad=y<10||y>210;
     P.forEach(o=>{const px=o.x-w;x.fillStyle='rgba(196,55,47,.35)';x.fillRect(px-17,0,34,o.g);x.fillRect(px-17,o.g+gp,34,220);
       for(let yy=o.g-8;yy>0;yy-=24)x.fillText('🦠',px-12,yy);for(let yy=o.g+gp+24;yy<220;yy+=24)x.fillText('🦠',px-12,yy);
       if(Math.abs(px-ax)<27&&(y-10<o.g||y+10>o.g+gp))bad=true});
     x.fillText('💻',PC-w-12,115);x.fillText('🛡️',ax-12,y+9);
+    if(!st){x.font='15px sans-serif';x.fillStyle=col('--ink');x.fillText('Toque para começar',90,40)}
     if(bad)done(k,2,false);else if(PC-w<=ax+20)done(k,1,true);
   });
 }
